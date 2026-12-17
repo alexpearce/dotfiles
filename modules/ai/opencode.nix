@@ -6,7 +6,7 @@ in
 {
   flake.modules.homeManager.opencode.programs.opencode = {
     enable = true;
-    settings.model = "openrouter/deepseek/deepseek-v4.1-flash-1017";
+    settings.model = "openrouter/deepseek/deepseek-v4.1-flash-1214";
   };
 
   flake.modules.darwin.opencode =
