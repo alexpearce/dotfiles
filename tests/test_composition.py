@@ -22,6 +22,7 @@ let
     hammerspoon = config.xdg.configFile ? hammerspoon;
     opencode = config.programs.opencode.enable;
     opencodeModel = config.programs.opencode.settings.model;
+    opencodeMcp = config.programs.opencode.settings.mcp.servers or { };
     enabledPrograms = builtins.filter
       (name: config.programs.${name}.enable)
       [ "bat" "direnv" "eza" "fish" "fzf" "gh" "ghostty" "git" "helix" "starship" "zoxide" ];
@@ -100,6 +101,7 @@ class CompositionTests(unittest.TestCase):
             self.assertEqual(home["gitSsh"], "/usr/bin/ssh")
             self.assertTrue(home["ghosttyPackageIsNull"])
             self.assertTrue(home["hammerspoon"])
+            self.assertIn("xcode", home["opencodeMcp"])
 
     def test_linux_profile_does_not_import_macos_settings(self):
         home = self.snapshot["homes"]["apearwin-ci"]
@@ -107,6 +109,7 @@ class CompositionTests(unittest.TestCase):
         self.assertIsNone(home["gitSsh"])
         self.assertFalse(home["ghosttyPackageIsNull"])
         self.assertFalse(home["hammerspoon"])
+        self.assertEqual(home["opencodeMcp"], {})
 
     def test_personal_features_are_present_in_each_home(self):
         expected = {"bat", "direnv", "eza", "fish", "fzf", "gh", "ghostty", "git", "helix", "starship", "zoxide"}
