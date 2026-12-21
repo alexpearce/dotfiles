@@ -24,6 +24,7 @@ let
     zoxide
     docker
     opencode
+    pi
   ];
   profiles = {
     apearwin = {

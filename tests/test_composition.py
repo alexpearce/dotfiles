@@ -23,6 +23,11 @@ let
     opencode = config.programs.opencode.enable;
     opencodeModel = config.programs.opencode.settings.model;
     opencodeMcp = config.programs.opencode.settings.mcp.servers or { };
+    pi = config.programs.pi-coding-agent.enable;
+    piProvider = config.programs.pi-coding-agent.settings.defaultProvider;
+    piModel = config.programs.pi-coding-agent.settings.defaultModel;
+    piPackages = config.programs.pi-coding-agent.settings.packages or [ ];
+    piMcp = config.home.file ? ".pi/agent/mcp.json";
     enabledPrograms = builtins.filter
       (name: config.programs.${name}.enable)
       [ "bat" "direnv" "eza" "fish" "fzf" "gh" "ghostty" "git" "helix" "starship" "zoxide" ];
@@ -102,6 +107,7 @@ class CompositionTests(unittest.TestCase):
             self.assertTrue(home["ghosttyPackageIsNull"])
             self.assertTrue(home["hammerspoon"])
             self.assertIn("xcode", home["opencodeMcp"])
+            self.assertTrue(home["piMcp"])
 
     def test_linux_profile_does_not_import_macos_settings(self):
         home = self.snapshot["homes"]["apearwin-ci"]
@@ -110,6 +116,7 @@ class CompositionTests(unittest.TestCase):
         self.assertFalse(home["ghosttyPackageIsNull"])
         self.assertFalse(home["hammerspoon"])
         self.assertEqual(home["opencodeMcp"], {})
+        self.assertFalse(home["piMcp"])
 
     def test_personal_features_are_present_in_each_home(self):
         expected = {"bat", "direnv", "eza", "fish", "fzf", "gh", "ghostty", "git", "helix", "starship", "zoxide"}
@@ -117,6 +124,20 @@ class CompositionTests(unittest.TestCase):
             self.assertEqual(set(home["enabledPrograms"]), expected)
             self.assertTrue(home["opencode"])
             self.assertEqual(home["opencodeModel"], self.snapshot["laptop"]["opencodeModel"])
+            self.assertTrue(home["pi"])
+            self.assertEqual(
+                f'{home["piProvider"]}/{home["piModel"]}',
+                home["opencodeModel"],
+            )
+            self.assertCountEqual(
+                home["piPackages"],
+                [
+                    "npm:pi-web-access@0.49.0",
+                    "npm:@juicesharp/rpiv-ask-user-question@2.16.0",
+                    "npm:@juicesharp/rpiv-todo@2.16.0",
+                    "npm:pi-open-tui@0.4.10",
+                ],
+            )
 
     def test_host_state_versions_are_preserved(self):
         self.assertEqual(self.snapshot["stateVersions"], {"laptop": 4, "kazooie": "26.05"})

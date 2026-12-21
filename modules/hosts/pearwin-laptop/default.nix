@@ -26,6 +26,7 @@
       zoxide
       docker
       opencode
+      pi
     ];
 
     home-manager.users.${config.owner.username}.home = {
